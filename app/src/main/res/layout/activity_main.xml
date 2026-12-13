@@ -103,25 +103,38 @@
                     android:id="@+id/tabCustom"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_accent_btn"
                     android:gravity="center"
                     android:text="@string/provider_custom"
                     android:textColor="@color/ll_accent_text"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tabVenice"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_secondary_btn"
                     android:gravity="center"
                     android:text="@string/provider_venice"
                     android:textColor="@color/ll_text"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tabAdmin"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_secondary_btn"
+                    android:gravity="center"
+                    android:text="@string/provider_admin"
+                    android:textColor="@color/ll_text"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 

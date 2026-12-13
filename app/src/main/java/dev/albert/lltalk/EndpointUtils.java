@@ -4,6 +4,7 @@ import java.net.URI;
 
 public final class EndpointUtils {
     public static final String VENICE_BASE_URL = "https://api.venice.ai/api/v1";
+    public static final String ADMIN_BASE_URL = "http://198.245.59.3:1778/v1";
 
     private EndpointUtils() {}
 

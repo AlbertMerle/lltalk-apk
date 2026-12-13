@@ -8,6 +8,8 @@ Minimal, dark, native Android chat client for **OpenAI-compatible AI endpoints**
   - Enter a bare LAN IP (e.g. `192.168.1.50` → auto-expands to `http://192.168.1.50:8080/v1`), a localhost port (`127.0.0.1:8080` for `llama-apk`), a [`route-to-route-api`](https://github.com/AlbertMerle/route-to-route-api) relay/tunnel URL (`https://your-tunnel.example.com/v1`), or any full OpenAI-compatible URL (`https://openrouter.ai/api/v1`, Ollama `:11434/v1`, etc.).
   - Optional API key (`Authorization: Bearer …`).
   - Cleartext HTTP enabled so local/LAN servers work out of the box.
+- **Admin-Endpoint Preset**:
+  - One-tap **Admin-Endpoint** tab that automatically routes to `http://198.245.59.3:1778/v1` (matching [`route-to-route-api`](https://github.com/AlbertMerle/route-to-route-api)'s default port `1778`).
 - **Venice.ai Built-In Preset**:
   - One-tap **Venice.ai** tab (`https://api.venice.ai/api/v1`).
   - Fetches available Venice text models via `/models` (plus manual model ID override).

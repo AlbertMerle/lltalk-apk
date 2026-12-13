@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 public final class Prefs {
     public static final String PROVIDER_CUSTOM = "custom";
     public static final String PROVIDER_VENICE = "venice";
+    public static final String PROVIDER_ADMIN = "admin";
 
     public static final String WEB_SEARCH_OFF = "off";
     public static final String WEB_SEARCH_AUTO = "auto";
@@ -21,6 +22,9 @@ public final class Prefs {
     private static final String KEY_CUSTOM_ENDPOINT = "custom_endpoint";
     private static final String KEY_CUSTOM_API_KEY = "custom_api_key";
     private static final String KEY_CUSTOM_MODEL = "custom_model";
+
+    private static final String KEY_ADMIN_API_KEY = "admin_api_key";
+    private static final String KEY_ADMIN_MODEL = "admin_model";
 
     private static final String KEY_VENICE_API_KEY = "venice_api_key";
     private static final String KEY_VENICE_MODEL = "venice_model";
@@ -48,16 +52,27 @@ public final class Prefs {
 
     public String getProvider() {
         String p = sp.getString(KEY_PROVIDER, PROVIDER_CUSTOM);
-        return PROVIDER_VENICE.equals(p) ? PROVIDER_VENICE : PROVIDER_CUSTOM;
+        if (PROVIDER_VENICE.equals(p)) return PROVIDER_VENICE;
+        if (PROVIDER_ADMIN.equals(p)) return PROVIDER_ADMIN;
+        return PROVIDER_CUSTOM;
     }
 
     public void setProvider(String provider) {
-        sp.edit().putString(KEY_PROVIDER,
-                PROVIDER_VENICE.equals(provider) ? PROVIDER_VENICE : PROVIDER_CUSTOM).apply();
+        String normalized = PROVIDER_CUSTOM;
+        if (PROVIDER_VENICE.equals(provider)) {
+            normalized = PROVIDER_VENICE;
+        } else if (PROVIDER_ADMIN.equals(provider)) {
+            normalized = PROVIDER_ADMIN;
+        }
+        sp.edit().putString(KEY_PROVIDER, normalized).apply();
     }
 
     public boolean isVeniceProvider() {
         return PROVIDER_VENICE.equals(getProvider());
+    }
+
+    public boolean isAdminProvider() {
+        return PROVIDER_ADMIN.equals(getProvider());
     }
 
     public String getCustomEndpoint() {
@@ -82,6 +97,22 @@ public final class Prefs {
 
     public void setCustomModel(String model) {
         sp.edit().putString(KEY_CUSTOM_MODEL, model == null ? "" : model.trim()).apply();
+    }
+
+    public String getAdminApiKey() {
+        return sp.getString(KEY_ADMIN_API_KEY, "");
+    }
+
+    public void setAdminApiKey(String key) {
+        sp.edit().putString(KEY_ADMIN_API_KEY, key == null ? "" : key.trim()).apply();
+    }
+
+    public String getAdminModel() {
+        return sp.getString(KEY_ADMIN_MODEL, "");
+    }
+
+    public void setAdminModel(String model) {
+        sp.edit().putString(KEY_ADMIN_MODEL, model == null ? "" : model.trim()).apply();
     }
 
     public String getVeniceApiKey() {
@@ -192,12 +223,26 @@ public final class Prefs {
     }
 
     public ApiClient.Config buildActiveConfig() {
-        boolean venice = isVeniceProvider();
-        String baseUrl = venice
-                ? EndpointUtils.VENICE_BASE_URL
-                : EndpointUtils.normalizeBaseUrl(getCustomEndpoint());
-        String apiKey = venice ? getVeniceApiKey() : getCustomApiKey();
-        String model = venice ? getVeniceModel() : getCustomModel();
+        String provider = getProvider();
+        boolean venice = PROVIDER_VENICE.equals(provider);
+        boolean admin = PROVIDER_ADMIN.equals(provider);
+
+        String baseUrl;
+        String apiKey;
+        String model;
+        if (venice) {
+            baseUrl = EndpointUtils.VENICE_BASE_URL;
+            apiKey = getVeniceApiKey();
+            model = getVeniceModel();
+        } else if (admin) {
+            baseUrl = EndpointUtils.ADMIN_BASE_URL;
+            apiKey = getAdminApiKey();
+            model = getAdminModel();
+        } else {
+            baseUrl = EndpointUtils.normalizeBaseUrl(getCustomEndpoint());
+            apiKey = getCustomApiKey();
+            model = getCustomModel();
+        }
         boolean useVeniceParams = venice || EndpointUtils.isVeniceEndpoint(baseUrl);
 
         WebResearcher.SearchConfig searchCfg = new WebResearcher.SearchConfig(
@@ -207,7 +252,7 @@ public final class Prefs {
         );
 
         return new ApiClient.Config(
-                venice ? PROVIDER_VENICE : PROVIDER_CUSTOM,
+                provider,
                 baseUrl,
                 apiKey,
                 model,
@@ -234,6 +279,11 @@ public final class Prefs {
                     .remove(KEY_VENICE_WEB_SCRAPING)
                     .remove(KEY_VENICE_INCLUDE_SYS_PROMPT)
                     .remove(KEY_VENICE_CHARACTER_SLUG)
+                    .apply();
+        } else if (isAdminProvider()) {
+            sp.edit()
+                    .remove(KEY_ADMIN_API_KEY)
+                    .remove(KEY_ADMIN_MODEL)
                     .apply();
         } else {
             sp.edit()

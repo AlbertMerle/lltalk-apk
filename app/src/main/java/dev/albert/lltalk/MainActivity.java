@@ -76,6 +76,7 @@ public final class MainActivity extends AppCompatActivity {
     private ScrollView settingsPanel;
     private TextView tabCustom;
     private TextView tabVenice;
+    private TextView tabAdmin;
     private LinearLayout endpointContainer;
     private EditText endpointInput;
     private TextView veniceEndpointBadge;
@@ -134,12 +135,16 @@ public final class MainActivity extends AppCompatActivity {
         updateResearchButtonStyle();
 
         ApiClient.Config cfg = prefs.buildActiveConfig();
+        boolean isAdmin = Prefs.PROVIDER_ADMIN.equals(cfg.provider);
         boolean needsSetup = cfg.baseUrl.isEmpty() || (cfg.veniceMode && cfg.apiKey.isEmpty());
         if (needsSetup) {
             setSettingsOpen(true);
             setStatus(cfg.veniceMode
                     ? "Enter your Venice.ai API key in Settings"
-                    : "Enter a custom endpoint or select Venice.ai", false);
+                    : "Enter a custom endpoint, Venice.ai, or Admin-Endpoint", false);
+        } else if (isAdmin && cfg.apiKey.isEmpty()) {
+            setSettingsOpen(true);
+            setStatus("Enter your Admin-Endpoint API key in Settings", false);
         } else {
             setSettingsOpen(false);
             testConnectionAndFetchModels(false);
@@ -155,6 +160,7 @@ public final class MainActivity extends AppCompatActivity {
         settingsPanel = findViewById(R.id.settingsPanel);
         tabCustom = findViewById(R.id.tabCustom);
         tabVenice = findViewById(R.id.tabVenice);
+        tabAdmin = findViewById(R.id.tabAdmin);
         endpointContainer = findViewById(R.id.endpointContainer);
         endpointInput = findViewById(R.id.endpointInput);
         veniceEndpointBadge = findViewById(R.id.veniceEndpointBadge);
@@ -259,6 +265,7 @@ public final class MainActivity extends AppCompatActivity {
 
         tabCustom.setOnClickListener(v -> switchProvider(Prefs.PROVIDER_CUSTOM));
         tabVenice.setOnClickListener(v -> switchProvider(Prefs.PROVIDER_VENICE));
+        tabAdmin.setOnClickListener(v -> switchProvider(Prefs.PROVIDER_ADMIN));
 
         researchEnableCheck.setOnCheckedChangeListener((buttonView, isChecked) -> {
             prefs.setResearchEnabled(isChecked);
@@ -336,14 +343,17 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void loadSettingsIntoForm() {
-        boolean venice = prefs.isVeniceProvider();
-        updateProviderTabStyles(venice);
+        String provider = prefs.getProvider();
+        boolean venice = Prefs.PROVIDER_VENICE.equals(provider);
+        boolean admin = Prefs.PROVIDER_ADMIN.equals(provider);
+        updateProviderTabStyles(provider);
 
-        endpointContainer.setVisibility(venice ? View.GONE : View.VISIBLE);
-        veniceEndpointBadge.setVisibility(venice ? View.VISIBLE : View.GONE);
+        endpointContainer.setVisibility((venice || admin) ? View.GONE : View.VISIBLE);
+        veniceEndpointBadge.setVisibility((venice || admin) ? View.VISIBLE : View.GONE);
         veniceOptionsContainer.setVisibility(venice ? View.VISIBLE : View.GONE);
 
         if (venice) {
+            veniceEndpointBadge.setText(EndpointUtils.VENICE_BASE_URL);
             apiKeyInput.setHint(R.string.api_key_hint_venice);
             apiKeyInput.setText(prefs.getVeniceApiKey());
             modelInput.setText(prefs.getVeniceModel());
@@ -355,6 +365,11 @@ public final class MainActivity extends AppCompatActivity {
             veniceWebScrapingCheck.setChecked(prefs.isVeniceWebScraping());
             veniceSysPromptCheck.setChecked(prefs.isVeniceIncludeSystemPrompt());
             veniceCharacterInput.setText(prefs.getVeniceCharacterSlug());
+        } else if (admin) {
+            veniceEndpointBadge.setText(EndpointUtils.ADMIN_BASE_URL);
+            apiKeyInput.setHint(R.string.api_key_hint_admin);
+            apiKeyInput.setText(prefs.getAdminApiKey());
+            modelInput.setText(prefs.getAdminModel());
         } else {
             endpointInput.setText(prefs.getCustomEndpoint());
             apiKeyInput.setHint(R.string.api_key_hint_custom);
@@ -395,8 +410,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void saveFormToPrefs() {
-        boolean venice = prefs.isVeniceProvider();
-        if (venice) {
+        if (prefs.isVeniceProvider()) {
             prefs.setVeniceApiKey(apiKeyInput.getText().toString());
             prefs.setVeniceModel(modelInput.getText().toString());
             Object wsObj = veniceWebSearchSpinner.getSelectedItem();
@@ -405,6 +419,9 @@ public final class MainActivity extends AppCompatActivity {
             prefs.setVeniceWebScraping(veniceWebScrapingCheck.isChecked());
             prefs.setVeniceIncludeSystemPrompt(veniceSysPromptCheck.isChecked());
             prefs.setVeniceCharacterSlug(veniceCharacterInput.getText().toString());
+        } else if (prefs.isAdminProvider()) {
+            prefs.setAdminApiKey(apiKeyInput.getText().toString());
+            prefs.setAdminModel(modelInput.getText().toString());
         } else {
             prefs.setCustomEndpoint(endpointInput.getText().toString());
             prefs.setCustomApiKey(apiKeyInput.getText().toString());
@@ -434,15 +451,22 @@ public final class MainActivity extends AppCompatActivity {
         researchToggleBtn.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
     }
 
-    private void updateProviderTabStyles(boolean venice) {
+    private void updateProviderTabStyles(String provider) {
         int activeText = ContextCompat.getColor(this, R.color.ll_accent_text);
         int inactiveText = ContextCompat.getColor(this, R.color.ll_text);
 
-        tabCustom.setBackgroundResource(venice ? R.drawable.bg_secondary_btn : R.drawable.bg_accent_btn);
-        tabCustom.setTextColor(venice ? inactiveText : activeText);
+        boolean custom = Prefs.PROVIDER_CUSTOM.equals(provider);
+        boolean venice = Prefs.PROVIDER_VENICE.equals(provider);
+        boolean admin = Prefs.PROVIDER_ADMIN.equals(provider);
+
+        tabCustom.setBackgroundResource(custom ? R.drawable.bg_accent_btn : R.drawable.bg_secondary_btn);
+        tabCustom.setTextColor(custom ? activeText : inactiveText);
 
         tabVenice.setBackgroundResource(venice ? R.drawable.bg_accent_btn : R.drawable.bg_secondary_btn);
         tabVenice.setTextColor(venice ? activeText : inactiveText);
+
+        tabAdmin.setBackgroundResource(admin ? R.drawable.bg_accent_btn : R.drawable.bg_secondary_btn);
+        tabAdmin.setTextColor(admin ? activeText : inactiveText);
     }
 
     private void setSettingsOpen(boolean open) {
@@ -481,7 +505,10 @@ public final class MainActivity extends AppCompatActivity {
             return;
         }
 
-        String label = cfg.veniceMode ? "Venice.ai" : EndpointUtils.displayHost(cfg.baseUrl);
+        boolean isAdmin = Prefs.PROVIDER_ADMIN.equals(cfg.provider);
+        String label = cfg.veniceMode
+                ? "Venice.ai"
+                : (isAdmin ? "Admin-Endpoint" : EndpointUtils.displayHost(cfg.baseUrl));
         setStatus("Connecting to " + label + "…", null);
 
         executor.execute(() -> {
@@ -498,10 +525,12 @@ public final class MainActivity extends AppCompatActivity {
 
                 String activeModel = cfg.model;
                 if (!fetchedModels.isEmpty()) {
-                    if (activeModel.isEmpty() || (cfg.veniceMode && !fetchedModels.contains(activeModel) && explicitRefresh)) {
+                    if (activeModel.isEmpty() || ((cfg.veniceMode || isAdmin) && !fetchedModels.contains(activeModel) && explicitRefresh)) {
                         activeModel = fetchedModels.get(0);
                         if (cfg.veniceMode) {
                             prefs.setVeniceModel(activeModel);
+                        } else if (isAdmin) {
+                            prefs.setAdminModel(activeModel);
                         } else {
                             prefs.setCustomModel(activeModel);
                         }

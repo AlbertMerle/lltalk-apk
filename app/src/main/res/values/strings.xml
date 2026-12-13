@@ -10,11 +10,13 @@
     <string name="checking_connection">Checking connection…</string>
     <string name="provider_custom">Custom / Local</string>
     <string name="provider_venice">Venice.ai</string>
+    <string name="provider_admin">Admin-Endpoint</string>
     <string name="endpoint_label">Endpoint URL or LAN IP</string>
     <string name="endpoint_hint">192.168.1.50 or https://host/v1</string>
     <string name="api_key_label">API key</string>
     <string name="api_key_hint_custom">Optional (leave blank if none)</string>
     <string name="api_key_hint_venice">Venice.ai API key (required)</string>
+    <string name="api_key_hint_admin">Admin-Endpoint API key (r2r_…)</string>
     <string name="model_label">Model</string>
     <string name="model_hint">Auto or enter model ID</string>
     <string name="refresh_models">Refresh</string>
