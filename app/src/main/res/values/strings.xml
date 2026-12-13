@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LLTalk</string>
+    <string name="new_chat">New chat</string>
+    <string name="settings">Settings</string>
+    <string name="web_research_toggle">Toggle Internet Research</string>
+    <string name="send">Send</string>
+    <string name="stop">Stop</string>
+    <string name="message_hint">Message…</string>
+    <string name="checking_connection">Checking connection…</string>
+    <string name="provider_custom">Custom / Local</string>
+    <string name="provider_venice">Venice.ai</string>
+    <string name="endpoint_label">Endpoint URL or LAN IP</string>
+    <string name="endpoint_hint">192.168.1.50 or https://host/v1</string>
+    <string name="api_key_label">API key</string>
+    <string name="api_key_hint_custom">Optional (leave blank if none)</string>
+    <string name="api_key_hint_venice">Venice.ai API key (required)</string>
+    <string name="model_label">Model</string>
+    <string name="model_hint">Auto or enter model ID</string>
+    <string name="refresh_models">Refresh</string>
+    <string name="system_prompt_label">System prompt (optional)</string>
+    <string name="system_prompt_hint">Leave blank for default</string>
+    <string name="venice_options_title">Venice.ai options</string>
+    <string name="venice_web_search_label">Web search</string>
+    <string name="venice_web_citations">Include web citations</string>
+    <string name="venice_web_scraping">Scrape URLs in messages</string>
+    <string name="venice_include_sys_prompt">Use Venice default system prompt</string>
+    <string name="venice_character_label">Character slug (optional)</string>
+    <string name="venice_character_hint">e.g. alan-watts</string>
+    <string name="research_section_title">Internet Research Harness (on-device)</string>
+    <string name="research_enable_check">Enable web search &amp; webpage reading</string>
+    <string name="research_mode_label">Harness mode</string>
+    <string name="research_backend_label">Search engine</string>
+    <string name="research_searxng_label">SearXNG URL</string>
+    <string name="research_searxng_hint">http://192.168.1.50:8888</string>
+    <string name="research_apikey_label">Search API key</string>
+    <string name="research_apikey_hint">Tavily or Brave Search API key</string>
+    <string name="done">Done</string>
+    <string name="reset">Reset</string>
+    <string name="test_connection">Test</string>
+    <string name="thinking">Thinking…</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LLTalk" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ll_accent</item>
+        <item name="colorPrimaryVariant">@color/ll_accent</item>
+        <item name="colorOnPrimary">@color/ll_accent_text</item>
+        <item name="colorSecondary">@color/ll_accent</item>
+        <item name="android:colorBackground">@color/ll_bg</item>
+        <item name="android:windowBackground">@color/ll_bg</item>
+        <item name="android:statusBarColor">@color/ll_bg</item>
+        <item name="android:navigationBarColor">@color/ll_bg</item>
+        <item name="android:textColorPrimary">@color/ll_text</item>
+        <item name="android:textColorSecondary">@color/ll_muted</item>
+    </style>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ll_bg">#12141A</color>
+    <color name="ll_panel">#1A1E28</color>
+    <color name="ll_text">#ECEFF4</color>
+    <color name="ll_muted">#8B93A7</color>
+    <color name="ll_accent">#6EA8FE</color>
+    <color name="ll_accent_text">#0D1118</color>
+    <color name="ll_user_bubble">#2A3344</color>
+    <color name="ll_assistant_bubble">#222836</color>
+    <color name="ll_border">#2E3548</color>
+    <color name="ll_ok">#5DD39E</color>
+    <color name="ll_warn">#F0B429</color>
+    <color name="ll_danger">#E06C75</color>
+</resources>
